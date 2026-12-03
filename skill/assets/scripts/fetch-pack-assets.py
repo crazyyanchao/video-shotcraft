@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch video-shotcraft images/audio from the VisionEngine public resource pack.
+"""Fetch video-shotcraft BGM from the VisionEngine public resource pack.
 
 Python standard library only. The script launches the VisionEngine resources MCP
 server (`ve-resources`, or `npx @visionengine/resources`) and calls:
@@ -7,14 +7,16 @@ server (`ve-resources`, or `npx @visionengine/resources`) and calls:
   - list_resource_pack_files
   - download_resource_pack_file
 
-It restores the pack-relative paths under the skill root by default, so
-`template/public/textures/live`, `template/public/audio`, `demos/_textures`,
-`assets/audio/bgm` and `assets/brand` look exactly like the original package.
+The resource pack contains only the 5 BGM tracks (>3MB each). Page textures,
+template SFX and brand SVGs ship with the skill package and are not downloaded.
+
+By default the pack-relative paths are restored under the skill root
+(`assets/audio/bgm/*.mp3`), so the documented BGM pool works out of the box.
 
 Commands:
     list      Show the pack contents (path / bytes / checksum / url)
-    download  Download missing or changed files (idempotent; hash8 + size check)
-    verify    Compare local files with the pack without downloading
+    download  Download missing or changed BGM files (idempotent; hash8 + size check)
+    verify    Compare local BGM files with the pack without downloading
 
 Environment:
     VEC_AI_API_KEY  required; the platform injects it in VECONLINE/VECSKILL.
@@ -501,7 +503,7 @@ def cmd_verify(args) -> int:
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--identifier", default=DEFAULT_IDENTIFIER, help="资源包标识符（默认 video-shotcraft）")
-    common.add_argument("--prefix", default=None, help="只处理该包内路径前缀，例如 assets/audio/")
+    common.add_argument("--prefix", default=None, help="只处理该包内路径前缀，例如 assets/audio/bgm/")
     common.add_argument("--target-dir", default=None, help="下载根目录（默认技能根目录）")
     common.add_argument("--api-url", default=DEFAULT_API_URL, help="ve-backend 地址")
     common.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="单文件下载超时秒数（默认 600）")
