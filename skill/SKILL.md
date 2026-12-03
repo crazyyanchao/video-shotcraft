@@ -10,6 +10,19 @@ description: 用真实网页或前端项目截图配合 Remotion 制作电影感
 当前 focus 是 web/桌面产品宣传片，但镜头卡本身是通用动效词汇——
 也可以单独抽卡做任意视频里的单个镜头。
 
+## 素材准备（首次使用 / 模板或 demo 前）
+
+技能自带的图片/音频（页面纹理、模板 SFX、5 首 BGM、品牌 SVG）通过 VisionEngine
+公共资源包 `video-shotcraft` 分发。首次使用或素材缺失时先运行：
+
+```bash
+python3 assets/scripts/fetch-pack-assets.py download
+```
+
+需要 `VEC_AI_API_KEY`（平台自动注入；本地 `export`）；脚本幂等，只补缺失/变更文件。
+详见 `references/asset-pack.md`。用户产品截图仍按 `references/pipeline.md` 阶段 4 采集，
+不走这个资源包。
+
 ## 调用时先判断任务范围
 
 **仅处理已有视频或镜头的音效**：直接读 `references/sound-design.md` 与
@@ -180,6 +193,7 @@ SFX；只有完整分镜确认后才进入最终素材采集。用户从 Gallery
 
 | 时机 | 读 |
 |------|----|
+| 首次使用 / 素材缺失 | asset-pack.md（运行 assets/scripts/fetch-pack-assets.py 下载公共资源包） |
 | 项目启动且模式未定 | 最小只读检查，然后提供三种完整宣传片模式并推荐 |
 | 自主自由创作 | pipeline.md（Agent 自主完成阶段 0–7，不逐阶段等待确认） |
 | 共同创作 | guided-free-creation.md（确认阶段 0–3），再从 pipeline.md 阶段 4 继续 |
@@ -192,6 +206,12 @@ SFX；只有完整分镜确认后才进入最终素材采集。用户从 Gallery
 
 ## 资产使用方式
 
+- **素材来自公共资源包**：本技能的页面纹理、模板 SFX、5 首 BGM、品牌 SVG 由
+  `assets/scripts/fetch-pack-assets.py` 从 VisionEngine 公共资源包 `video-shotcraft`
+  下载（MCP 工具 `list_resource_pack_files` / `download_resource_pack_file`）。
+  首次使用、模板/demo 前先运行 `python3 assets/scripts/fetch-pack-assets.py download`；
+  需要 `VEC_AI_API_KEY`。脚本按 hash8/大小跳过已有文件，可重复执行。
+  细节、授权与故障排查见 `references/asset-pack.md`。
 - `assets/lib/` 组件 **copy 进新项目**后自由修改（不 import 本库）。
   清单：PageCam（2.5D 页面相机——一切"真实页面"镜头的地基）、ClipCard（把外部
   视频素材 mp4 包成可被镜头卡运镜骨架驱动的"卡片主角"，含 OffthreadVideo
@@ -207,14 +227,17 @@ SFX；只有完整分镜确认后才进入最终素材采集。用户从 Gallery
   渲染只读工程内固定文件。共享本地 SFX 库已移除；模板历史音频只用于原样运行，
   新产品即使采用模板也从 Freesound 选音，保留动作语义并重新对齐。
 - `assets/audio/bgm/` 保留 5 首 BGM 备选，授权见 `assets/audio/ATTRIBUTION.md`；
+  本地缺失时先运行 `assets/scripts/fetch-pack-assets.py download --prefix assets/audio/bgm/`。
   SFX 选材规则不替代 BGM 选曲。用户明确指定的音乐或音效始终优先。
 - `demos/` 各卡实现源码：自包含的成片级 demo（共享件在 `demos/_fixtures/`：`Look.tsx` 视觉系统、
   `Polish.tsx` 质感件、`Brand.tsx` 品牌件等，个别 import `demos/_textures/` 的真实页面纹理），
-  copy 进 Remotion 项目即可跑；画面里的 logo / 品牌文案是 video-shotcraft 自己，给用户产品用时
+  copy 进 Remotion 项目即可跑；`demos/_textures` 的 PNG 由资源包下载恢复（见素材准备）。
+  画面里的 logo / 品牌文案是 video-shotcraft 自己，给用户产品用时
   换成用户的标志与文案；
   个别 demo 用到 `@remotion/motion-blur`（CameraMotionBlur），需
   `npm i @remotion/motion-blur`，名单见 `demos/README.md`。
-- `template/` 完整可渲染工程：`npm install && npx remotion render
+- `template/` 完整可渲染工程：首次运行前先跑 `assets/scripts/fetch-pack-assets.py download`
+  恢复 `template/public/{textures,audio}`，再 `npm install && npx remotion render
   src/index.ts AiflPromo out/promo.mp4`。
 - `gallery/` 只保留索引与样片：`gallery/api/library.json` 用于校验卡名与 `style-key`；
   参考样片（mp4 不在 git 里）用 `gallery/fetch-media.sh` 拉到 `gallery/media/`。

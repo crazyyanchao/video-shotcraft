@@ -53,6 +53,25 @@ ln -s "$(pwd)" ~/.codex/skills/video-shotcraft    # Codex
 国内访问 GitHub 慢的话，可以从 AtomGit 镜像克隆：
 `git clone https://atomgit.com/VincentWei/video-shotcraft.git`。
 
+### 下载技能素材
+
+技能的演示/模板图片和音频通过 **VisionEngine 公共资源包 `video-shotcraft`** 分发。
+安装后运行一次（幂等，使用 VisionEngine resources MCP）：
+
+```bash
+export VEC_AI_API_KEY=sk-or-v1-...   # VECONLINE / VECSKILL 会自动注入
+cd ~/.claude/skills/video-shotcraft   # 或 ~/.codex/skills/video-shotcraft
+python3 assets/scripts/fetch-pack-assets.py download
+```
+
+不需要其他 Key；资源包读取不扣积分。`list` / `verify`、路径布局与故障排查见
+[asset-pack.md](skill/references/asset-pack.md)。用户自己的产品截图仍按制作流水线采集，
+不从该资源包下载。
+
+> 本 `slim/production-only` 分支（fork：`crazyyanchao/video-shotcraft`）不再随包携带
+> 演示/模板媒体；请从该 fork/分支安装，或直接复制 `skill/`。上游
+> `Vincentwei1021/video-shotcraft` 仍包含完整媒体。
+
 ## 使用
 
 直接描述你想要的片子就行，不需要命令。
@@ -89,8 +108,9 @@ ln -s "$(pwd)" ~/.codex/skills/video-shotcraft    # Codex
 | 镜头卡与 demo 源码 | 124 张配方卡 + 调校过的 TSX 实现，可复制进任意 Remotion 工程 |
 | 制作方法 | 素材采集、风格定调、分镜、声音设计、节奏卡点、最终验收，见 [references/](skill/references/pipeline.md) |
 
-另外还附带：可复用的 Remotion 组件（2.5D 页面相机、字幕、闪切、数字滚动）、Freesound 音效搜索下载工具和 5 首 BGM、
-页面素材采集脚本。
+另外还附带：可复用的 Remotion 组件（2.5D 页面相机、字幕、闪切、数字滚动）、Freesound 音效搜索下载工具和
+页面素材采集脚本。5 首 BGM、模板音效与 demo/模板纹理放在 VisionEngine 公共资源包，由
+`assets/scripts/fetch-pack-assets.py` 下载。
 
 ## 环境要求
 
@@ -100,6 +120,9 @@ ln -s "$(pwd)" ~/.codex/skills/video-shotcraft    # Codex
 | ffmpeg / ffprobe | 抽帧检查与最终验收 |
 | [uv](https://docs.astral.sh/uv/) | 只在分析 BGM 节拍时用（跑一次性的 Python 脚本） |
 | puppeteer | 只在抓取页面时用，采集脚本会按需安装 |
+| Python 3.9+ | 素材下载脚本（仅标准库） |
+| `VEC_AI_API_KEY` | 换取图片/音频的公共资源包直链（平台内自动注入） |
+| `ve-resources` 或 Node.js 18+ / npx | 素材下载脚本使用的 VisionEngine resources MCP |
 
 Remotion 首次渲染时会自动下载自己的无头 Chrome。已在 macOS 上测试，Linux 参考下面的说明。
 
@@ -133,17 +156,21 @@ video-shotcraft/
 │   ├── final-review.md      # 交付前独立终检清单
 │   ├── music-beat-sync.md   # BGM 节奏分析与卡点方法
 │   ├── sound-design.md      # 声音设计方法与判例
-│   └── sfx-sourcing.md      # Freesound 搜索、下载、分析与署名
+│   ├── sfx-sourcing.md      # Freesound 搜索、下载、分析与署名
+│   └── asset-pack.md        # VisionEngine 公共资源包下载（图片/音频）
 ├── demos/                   # 镜头卡的 Remotion 参考实现（同类别目录）
 ├── gallery/                 # 镜头索引（api/library.json）与样片拉取脚本
 ├── template/                # 可直接运行的完整成片模板
 └── assets/
     ├── lib/                 # 可复制使用的 Remotion 组件
-    ├── scripts/             # 页面采集 + Freesound CLI
+    ├── scripts/             # 页面采集 + Freesound CLI + 资源包下载
     ├── brand/               # 标志、字标与品牌规范
     └── audio/
-        └── bgm/             # 5 首 BGM 备选；SFX 按项目下载
+        └── bgm/             # 5 首 BGM 备选（从资源包下载）
 ```
+
+Demo 纹理、模板纹理/音效和 BGM 不提交到 git；用 `assets/scripts/fetch-pack-assets.py` 下载
+（见 [asset-pack.md](skill/references/asset-pack.md)）。
 
 完整工作流和实现要求见 [SKILL.md](skill/SKILL.md)、[制作流水线](skill/references/pipeline.md) 与
 [视觉验收准则](skill/references/aesthetic-rules.md)。
@@ -156,7 +183,9 @@ video-shotcraft/
 [选材指南](skill/references/sfx-sourcing.md) 包含搜索、CC0 / CC BY 筛选、MP3 预览下载、测量与来源/署名清单。
 CLI 使用 Python 标准库，下载与分析另需 FFmpeg，无需 API key。
 钉帧和混音见 [sound-design.md](skill/references/sound-design.md)。模板保留历史固定音频供原样预览与回归验证，
-为新产品制作时从 Freesound 选音。5 首 BGM 备选继续保留在 `skill/assets/audio/bgm/`。
+为新产品制作时从 Freesound 选音。5 首 BGM、模板纹理/音效与 demo 纹理通过 VisionEngine 公共资源包
+`video-shotcraft` 分发：首次安装后运行 `assets/scripts/fetch-pack-assets.py download`；需要
+`VEC_AI_API_KEY`（平台自动注入），脚本幂等。只有平台管理员通过 ve-admin「公共资源包」页更新内容。
 
 模板内的产品截图为演示素材。对外发布成片前，请替换为你自己产品的截图，并确认其中的数据、客户信息和个人信息
 是否需要脱敏。
@@ -166,6 +195,9 @@ CLI 使用 Python 标准库，下载与分析另需 FFmpeg，无需 API key。
 - 代码与文档：[Apache-2.0](LICENSE)。
 - Freesound 音效：逐文件许可记在项目来源清单中，CC BY 署名需随发布保留。
 - BGM：见 [ATTRIBUTION.md](skill/assets/audio/ATTRIBUTION.md)；模板历史音频见 [模板来源记录](skill/template/public/audio/ATTRIBUTION.md)。
+  这些随包媒体（页面纹理、BGM、模板音效）通过 VisionEngine 公共资源包分发，**不**受代码的 Apache-2.0 覆盖。
+  其中 `bgm-tech-house.mp3`、`keyboard.mp3`、`riser-cine.mp3`、`sparkle.mp3`、`whoosh-big.mp3`、`pop.mp3`
+  来源待复核，再分发前请先确认。
 - [Remotion](https://www.remotion.dev/) 有自己的[许可协议](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)：
   个人与小团队免费，公司可能需要付费许可。
 

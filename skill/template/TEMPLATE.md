@@ -54,6 +54,11 @@
   （projects-empty）、高清特写卡（card4-hires，4x 单独截）
 - `audio/*.mp3` — 本片用到的 11 个 SFX（历史固定依赖，来源与未核实项见 `public/audio/ATTRIBUTION.md`）
 
+> 这些模板演示素材（`textures/live/*.png`、`audio/*.mp3`）由 VisionEngine 公共资源包
+> `video-shotcraft` 分发，不随技能包提交到 git。首次运行模板前，在技能根目录执行
+> `python3 assets/scripts/fetch-pack-assets.py download` 恢复；细节见
+> `../references/asset-pack.md`。换产品时仍按下面第 1 步采集目标产品截图并覆盖 `public/`。
+
 > 注意：本模板的截图素材来自一个内部研究管理工具（数据为虚构演示数据）。
 > 对外分发成片前，务必整套替换为目标产品自己的截图。
 

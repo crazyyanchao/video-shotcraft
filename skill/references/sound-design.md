@@ -19,7 +19,9 @@
 
 ## 2. BGM 选型与混音
 
-Freesound 路线负责 SFX。BGM 保留用户指定音乐或 `assets/audio/bgm/` 的备选，
+Freesound 路线负责 SFX。BGM 保留用户指定音乐或 `assets/audio/bgm/` 的备选
+（缺失时先运行 `assets/scripts/fetch-pack-assets.py download --prefix assets/audio/bgm/`，
+见 [asset-pack.md](asset-pack.md)），
 授权见 `assets/audio/ATTRIBUTION.md`，不能把 SFX 许可套到音乐上。
 
 - 音乐能量应匹配片子结构。产品宣传片可优先试鼓点清楚的电子底；用户的调性要求优先。

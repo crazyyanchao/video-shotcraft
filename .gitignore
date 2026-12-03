@@ -15,3 +15,10 @@ CLAUDE.md
 AGENT.md
 PRODUCT.md
 /shots/
+
+# 资源包素材：由 assets/scripts/fetch-pack-assets.py 从公共资源包视频-shotcraft 下载，不入 git
+skill/assets/audio/bgm/*.mp3
+skill/demos/_textures/*.png
+skill/template/public/textures/live/*.png
+skill/template/public/audio/*.mp3
+.fetch-pack-assets.lock

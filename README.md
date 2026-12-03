@@ -55,6 +55,27 @@ ln -s "$(pwd)" ~/.codex/skills/video-shotcraft    # Codex
 In mainland China, clone from the AtomGit mirror if GitHub is slow:
 `git clone https://atomgit.com/VincentWei/video-shotcraft.git`.
 
+### Fetch the creative assets
+
+The skill's demo/template images and audio are distributed through the
+**VisionEngine public resource pack `video-shotcraft`**. After installing, fetch
+them once (the script is idempotent and uses the VisionEngine resources MCP):
+
+```bash
+export VEC_AI_API_KEY=sk-or-v1-...   # auto-injected in VECONLINE / VECSKILL
+cd ~/.claude/skills/video-shotcraft   # or ~/.codex/skills/video-shotcraft
+python3 assets/scripts/fetch-pack-assets.py download
+```
+
+No other key is needed; resource pack reads are not billed. See the
+[asset pack reference](skill/references/asset-pack.md) for `list` / `verify`,
+path layout and troubleshooting. Your own product screenshots are still captured
+per the production pipeline, not downloaded from this pack.
+
+> This `slim/production-only` branch (fork: `crazyyanchao/video-shotcraft`) ships
+> without the demo/template media; install from that fork/branch or copy `skill/`
+> directly. The upstream `Vincentwei1021/video-shotcraft` still bundles the media.
+
 ## Use
 
 Just describe the film. No command needed.
@@ -92,7 +113,9 @@ Each card lives in `references/shots/<category>/<card>.md`, with its Remotion im
 | Production method | Capture, visual direction, storyboarding, sound design, beat sync and final QA in [references/](skill/references/pipeline.md) |
 
 Also in the box: reusable Remotion components (2.5D page camera, captions, flash cuts, digit rolls),
-Freesound SFX search/download tools and 5 BGM tracks, and the page-capture script.
+Freesound SFX search/download tools, and the page-capture script. The 5 BGM tracks, template SFX and
+demo/template textures live in the VisionEngine public resource pack and are fetched by
+`assets/scripts/fetch-pack-assets.py`.
 
 ## Requirements
 
@@ -102,6 +125,9 @@ Freesound SFX search/download tools and 5 BGM tracks, and the page-capture scrip
 | ffmpeg / ffprobe | Frame checks and final QA |
 | [uv](https://docs.astral.sh/uv/) | Only for BGM beat analysis (runs a one-off Python script) |
 | puppeteer | Only for page capture; the capture script installs it on demand |
+| Python 3.9+ | Asset download script (standard library only) |
+| `VEC_AI_API_KEY` | VisionEngine public resource pack URLs for images/audio (auto-injected on the platform) |
+| `ve-resources` or Node.js 18+ / npx | VisionEngine resources MCP server used by the download script |
 
 Remotion downloads its own headless Chrome on first render. Tested on macOS; Linux works with the notes below.
 
@@ -136,17 +162,21 @@ video-shotcraft/
 │   ├── final-review.md      # Independent pre-delivery review checklist
 │   ├── music-beat-sync.md   # BGM analysis and beat-sync methodology
 │   ├── sound-design.md      # Sound-design guidance and examples
-│   └── sfx-sourcing.md      # Freesound search, download, analysis and credits
+│   ├── sfx-sourcing.md      # Freesound search, download, analysis and credits
+│   └── asset-pack.md        # VisionEngine public resource pack fetch for images/audio
 ├── demos/                   # Remotion reference implementations (same categories)
 ├── gallery/                 # Shot index (api/library.json) + media fetch script
 ├── template/                # Runnable complete video template
 └── assets/
     ├── lib/                 # Reusable Remotion components
-    ├── scripts/             # Page capture + Freesound CLI
+    ├── scripts/             # Page capture + Freesound CLI + resource-pack download
     ├── brand/               # Logo, wordmark, brand rules
     └── audio/
-        └── bgm/             # 5 BGM options; SFX downloaded per project
+        └── bgm/             # 5 BGM options (fetched from the resource pack)
 ```
+
+Demo textures, template textures/SFX and BGM are not committed to git; fetch them with
+`assets/scripts/fetch-pack-assets.py` (see [asset-pack.md](skill/references/asset-pack.md)).
 
 For the full workflow see [SKILL.md](skill/SKILL.md), the [production pipeline](skill/references/pipeline.md) and the
 [visual QA criteria](skill/references/aesthetic-rules.md).
@@ -161,7 +191,11 @@ CC0 / CC BY filtering, MP3 preview downloads, measurements and source/credit man
 uses the standard library; downloading and analysis require FFmpeg. No API key is needed.
 [Sound design](skill/references/sound-design.md) covers timing and mixing. The template retains its fixed
 historical audio for playback and regression checks; new product videos source their SFX from Freesound.
-BGM options remain in `skill/assets/audio/bgm/`.
+BGM options, template textures/SFX and demo textures are fetched from the **VisionEngine public resource
+pack `video-shotcraft`** with `assets/scripts/fetch-pack-assets.py` (see
+[asset-pack.md](skill/references/asset-pack.md)). Run `download` once after install; the script needs
+`VEC_AI_API_KEY` (auto-injected on the platform) and is idempotent. Only platform admins update the pack,
+via the ve-admin resource-pack page.
 
 Product screenshots bundled with the template are demonstration assets. Replace them with screenshots of your
 product before publishing, and check whether any product, customer or personal data needs to be anonymized.
@@ -171,6 +205,9 @@ product before publishing, and check whether any product, customer or personal d
 - Code and docs: [Apache-2.0](LICENSE).
 - Freesound audio: each file under its recorded license; retain the project manifest and publish required CC BY credits.
 - BGM: see [ATTRIBUTION.md](skill/assets/audio/ATTRIBUTION.md). Historical template audio: see [template credits](skill/template/public/audio/ATTRIBUTION.md).
+  These bundled media (page textures, BGM, template SFX) are distributed via the VisionEngine public resource
+  pack and are **not** covered by the Apache-2.0 code license. Some files are unverified: `bgm-tech-house.mp3`,
+  `keyboard.mp3`, `riser-cine.mp3`, `sparkle.mp3`, `whoosh-big.mp3`, `pop.mp3` — review before redistribution.
 - [Remotion](https://www.remotion.dev/) has its own
   [license](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md): free for individuals and small
   teams, companies may need a paid license.

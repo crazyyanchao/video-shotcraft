@@ -84,7 +84,9 @@ sound-design §4.6 补偿音源峰值与输出偏移。下载文件必须随工�
 
 ## 5. 模板与交付
 
-`template/public/audio/` 的历史文件保留供原样运行与验证，不作为新项目的选材池。
+`template/public/audio/` 的历史文件由公共资源包 `video-shotcraft` 恢复
+（首次使用前运行 `assets/scripts/fetch-pack-assets.py download --prefix template/public/audio/`），
+保留供原样运行与验证，不作为新项目的选材池。
 用模板为新产品制作时，沿用 SFX 的动作语义和钉帧结构，从 Freesound 选音后重新测量、对齐；
 用户明确要求复现原声音时保留该要求，并按模板授权记录核实音源。
 共享 SFX 目录移除前的完整记录可从 Git 历史查询，BGM 授权仍在 `assets/audio/ATTRIBUTION.md`。

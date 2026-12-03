@@ -282,7 +282,9 @@ tokens、启动方式和数据风险。根据项目证据和用户已有描述�
    保存 `audio-manifest.json` 与 `FREESOUND-CREDITS.md`。脚本下载的是 MP3 预览，
    不当成原始无损音频；原音质要求按素材页支持的流程获取并重新测量。
 3. **BGM**：已指定则沿用前期节奏分析；未指定则结合产品方向选择，可使用
-   `assets/audio/bgm/` 备选。候选必须垫进成片试听，音量按实测给 SFX/配音留空间。
+   `assets/audio/bgm/` 备选（本地缺失时先运行
+   `assets/scripts/fetch-pack-assets.py download --prefix assets/audio/bgm/`，
+   见 `references/asset-pack.md`）。候选必须垫进成片试听，音量按实测给 SFX/配音留空间。
    BGM 独立受 `bgm` inputProp 控制，从同一时间线交付带 BGM / 无 BGM（保留 SFX）两版。
 4. 音色按片种和实际声源判断：运镜 whoosh、落地 impact、铺垫 riser、光效 sparkle、
    转场 transition；点击/开关/碎裂要有拟音。合成反馈提示音只在有明确叙事理由时使用。

@@ -35,7 +35,10 @@ video-shotcraft，合适的文案换成它的宣传语——拿去给自己的�
   原版 / 第一版落版的 Motion 系 demo 在用（fracture、bezier-source-converge-merge、radial-wave 等十几个）。
 - `_fixtures/PageCam2D.tsx` — 2.5D 页面相机（与 template 的 PageCam 同款坐标数学，self-contained）。
   spotlight-hero-card / type-and-filter / row-embed / list-stack-press / outro-group-photo-launch 在用。
-- `_textures/` — 真实页面截图与 `live-layout.json`。用到 `staticFile('textures/live/xxx.png')` 的 demo
+- `_textures/` — 真实页面截图与 `live-layout.json`。PNG 由 VisionEngine 公共资源包
+  `video-shotcraft` 恢复（首次使用前在技能根目录执行
+  `python3 assets/scripts/fetch-pack-assets.py download`；`live-layout.json` 始终随技能包提供）。
+  用到 `staticFile('textures/live/xxx.png')` 的 demo
   （crash-zoom-punch 两式 / depth-layer-moves / shot-transitions 急刹甩镜 / speed-ramp-freeze 定格标注 /
   spotlight-hero-card / type-and-filter / deck-deal-flyin / row-embed / list-stack-press /
   document-typewriter-reveal / page-waterfall-wall / outro-group-photo-launch）要求把 `_textures/` 下的同名文件
